@@ -464,7 +464,14 @@ TEST_VM(StringEqualsIgnoreCaseStub, direct_stub_abi) {
   address lu = StubRoutines::string_equals_ignore_case_lu();
   address uu = StubRoutines::string_equals_ignore_case_uu();
 
-  ASSERT_TRUE(UseStringEqualsIgnoreCaseIntrinsic);
+  if (!UseStringEqualsIgnoreCaseIntrinsic) {
+    EXPECT_EQ(0, StubRoutines::string_equals_ignore_case_min_length());
+    EXPECT_EQ(nullptr, ll);
+    EXPECT_EQ(nullptr, lu);
+    EXPECT_EQ(nullptr, uu);
+    return;
+  }
+
   ASSERT_EQ(StringEqualsIgnoreCaseIntrinsicMinLength,
             StubRoutines::string_equals_ignore_case_min_length());
   const int vector_bytes = VM_Version::get_initial_sve_vector_length();
@@ -502,17 +509,6 @@ TEST_VM(StringEqualsIgnoreCaseStub, direct_stub_abi) {
   expect_sve_shape(uu, "UU", true);
   MACOS_AARCH64_ONLY(os::current_thread_enable_wx(WXWrite));
   EXPECT_TRUE(passed);
-}
-
-TEST_VM(StringEqualsIgnoreCaseStub, disabled_entries_are_null) {
-  ASSERT_FALSE(UseStringEqualsIgnoreCaseIntrinsic);
-  EXPECT_EQ(0, StubRoutines::string_equals_ignore_case_min_length());
-  EXPECT_EQ(nullptr,
-            StubRoutines::string_equals_ignore_case_ll());
-  EXPECT_EQ(nullptr,
-            StubRoutines::string_equals_ignore_case_lu());
-  EXPECT_EQ(nullptr,
-            StubRoutines::string_equals_ignore_case_uu());
 }
 
 #undef __
